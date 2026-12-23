@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: dart pub get
+      - run: dart format --output=none --set-exit-if-changed .
+      # example/lib/unused_code.dart is left out: its warnings are the test data.
+      - run: dart analyze --fatal-infos bin lib test example/lib/main.dart example/test
+      - run: dart test
+      - run: flutter test
+        working-directory: example

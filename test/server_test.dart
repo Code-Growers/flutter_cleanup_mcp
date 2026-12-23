@@ -30,7 +30,7 @@ class MockRegisteredTool implements RegisteredTool {
   final String name;
 
   MockRegisteredTool(this.name);
-  
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

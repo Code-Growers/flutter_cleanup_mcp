@@ -23,18 +23,20 @@ class AnalyzeService {
     return _runAnalyze(rootDir, {'unused_field'});
   }
 
-  Future<List<Map<String, dynamic>>> getUnusedLocalVariables({String? rootDir}) async {
+  Future<List<Map<String, dynamic>>> getUnusedLocalVariables(
+      {String? rootDir}) async {
     return _runAnalyze(rootDir, {'unused_local_variable'});
   }
 
-  Future<List<Map<String, dynamic>>> getUnusedElements({String? rootDir}) async {
+  Future<List<Map<String, dynamic>>> getUnusedElements(
+      {String? rootDir}) async {
     return _runAnalyze(rootDir, {'unused_element'});
   }
 
   Future<List<Map<String, dynamic>>> _runAnalyze(
       String? rootDir, Set<String> targetCodes) async {
     final directory = rootDir != null ? Directory(rootDir) : Directory.current;
-    
+
     if (!directory.existsSync()) {
       throw Exception('Directory not found: ${directory.path}');
     }
@@ -49,19 +51,19 @@ class AnalyzeService {
       final output = result.stdout.toString();
       final jsonStart = output.indexOf('{');
       final jsonEnd = output.lastIndexOf('}');
-      
+
       if (jsonStart == -1 || jsonEnd == -1) {
-          if (result.exitCode != 0 && result.stderr.toString().isNotEmpty) {
-             throw Exception('Dart analyze failed: ${result.stderr}');
-          }
-          return [];
+        if (result.exitCode != 0 && result.stderr.toString().isNotEmpty) {
+          throw Exception('Dart analyze failed: ${result.stderr}');
+        }
+        return [];
       }
-      
+
       final jsonString = output.substring(jsonStart, jsonEnd + 1);
       final Map<String, dynamic> data = jsonDecode(jsonString);
-      
+
       final List<dynamic> diagnostics = data['diagnostics'] ?? [];
-      
+
       return diagnostics
           .where((d) => targetCodes.contains(d['code']))
           .map((d) => {
@@ -69,13 +71,13 @@ class AnalyzeService {
                 'severity': d['severity'],
                 'type': d['type'],
                 'location': {
-                  'file': p.normalize(p.absolute(directory.path, d['location']['file'])),
+                  'file': p.normalize(
+                      p.absolute(directory.path, d['location']['file'])),
                   'range': d['location']['range'],
                 },
                 'problemMessage': d['problemMessage'],
               })
           .toList();
-
     } catch (e) {
       throw Exception('Failed to run dart analyze: $e');
     }

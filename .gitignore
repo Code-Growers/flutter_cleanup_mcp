@@ -1,4 +1,5 @@
 .vscode/
-.github/
+.github/*
+!.github/workflows/
 .dart_tool/
 .DS_Store

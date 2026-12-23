@@ -13,13 +13,15 @@ class FlutterCleanupServer {
 
   void _registerTools() {
     _server.registerTool('get_unused_all',
-        description: 'Get all unused code (imports, fields, locals, elements) in the project.',
+        description:
+            'Get all unused code (imports, fields, locals, elements) in the project.',
         inputSchema: ToolInputSchema.fromJson({
           'type': 'object',
           'properties': {
             'rootDir': {
               'type': 'string',
-              'description': 'The root directory of the Flutter/Dart project. Defaults to current working directory.'
+              'description':
+                  'The root directory of the Flutter/Dart project. Defaults to current working directory.'
             },
           },
         }), callback: (Map<String, Object?> args, dynamic context) async {
@@ -84,7 +86,8 @@ class FlutterCleanupServer {
           },
         }), callback: (Map<String, Object?> args, dynamic context) async {
       final rootDir = args['rootDir'] as String?;
-      final result = await _analyzeService.getUnusedLocalVariables(rootDir: rootDir);
+      final result =
+          await _analyzeService.getUnusedLocalVariables(rootDir: rootDir);
       return CallToolResult(content: [
         TextContent(
           text: jsonEncode(result),
@@ -93,7 +96,8 @@ class FlutterCleanupServer {
     });
 
     _server.registerTool('get_unused_elements',
-        description: 'Get unused elements (functions, classes, etc.) in the project.',
+        description:
+            'Get unused elements (functions, classes, etc.) in the project.',
         inputSchema: ToolInputSchema.fromJson({
           'type': 'object',
           'properties': {
