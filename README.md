@@ -74,6 +74,20 @@ If you still prefer `"command": "flutter_cleanup_mcp"`, ensure `~/.pub-cache/bin
 
 Each tool accepts an optional `rootDir` argument. If not provided, it defaults to the current working directory.
 
+An analysis is stopped with an error after 10 minutes or 64 MB of output. Only one analysis runs at a time, further calls wait.
+
+## Analyzer Plugins
+
+Analyzer plugins run code from the analyzed project, so the server turns them off. This needs Dart 3.12 or later. On older SDKs the tools return an error.
+
+If you cannot upgrade and trust every project you analyze, add `--allow-analyzer-plugins` to the server's arguments:
+
+```json
+"args": ["pub", "global", "run", "flutter_cleanup_mcp", "--allow-analyzer-plugins"]
+```
+
+On older SDKs the server then analyzes with plugins. On Dart 3.12 or later they stay off.
+
 ## Usage Example
 
 An AI agent can use these tools to clean up a project:

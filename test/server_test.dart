@@ -60,5 +60,17 @@ void main() {
             reason: 'Tool $tool should be registered');
       }
     });
+
+    test('returns the message of an error to the client', () async {
+      for (final callback in mockServer.registeredTools.values) {
+        final result =
+            await callback(<String, dynamic>{'rootDir': 'does_not_exist'}, null)
+                as CallToolResult;
+
+        expect(result.isError, isTrue);
+        expect((result.content.single as TextContent).text,
+            contains('Directory not found: does_not_exist'));
+      }
+    });
   });
 }

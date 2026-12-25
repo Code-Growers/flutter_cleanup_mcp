@@ -4,12 +4,13 @@ import 'package:mcp_dart/mcp_dart.dart';
 import 'package:flutter_cleanup_mcp/src/services/analyze_service.dart';
 
 class FlutterCleanupServer {
-  FlutterCleanupServer(this._server) {
+  FlutterCleanupServer(this._server, {AnalyzeService? analyzeService})
+      : _analyzeService = analyzeService ?? AnalyzeService() {
     _registerTools();
   }
 
   final McpServer _server;
-  final AnalyzeService _analyzeService = AnalyzeService();
+  final AnalyzeService _analyzeService;
 
   void _registerTools() {
     _server.registerTool('get_unused_all',
@@ -26,12 +27,7 @@ class FlutterCleanupServer {
           },
         }), callback: (Map<String, Object?> args, dynamic context) async {
       final rootDir = args['rootDir'] as String?;
-      final result = await _analyzeService.getAllUnused(rootDir: rootDir);
-      return CallToolResult(content: [
-        TextContent(
-          text: jsonEncode(result),
-        )
-      ]);
+      return _toResult(_analyzeService.getAllUnused(rootDir: rootDir));
     });
 
     _server.registerTool('get_unused_imports',
@@ -46,12 +42,7 @@ class FlutterCleanupServer {
           },
         }), callback: (Map<String, Object?> args, dynamic context) async {
       final rootDir = args['rootDir'] as String?;
-      final result = await _analyzeService.getUnusedImports(rootDir: rootDir);
-      return CallToolResult(content: [
-        TextContent(
-          text: jsonEncode(result),
-        )
-      ]);
+      return _toResult(_analyzeService.getUnusedImports(rootDir: rootDir));
     });
 
     _server.registerTool('get_unused_fields',
@@ -66,12 +57,7 @@ class FlutterCleanupServer {
           },
         }), callback: (Map<String, Object?> args, dynamic context) async {
       final rootDir = args['rootDir'] as String?;
-      final result = await _analyzeService.getUnusedFields(rootDir: rootDir);
-      return CallToolResult(content: [
-        TextContent(
-          text: jsonEncode(result),
-        )
-      ]);
+      return _toResult(_analyzeService.getUnusedFields(rootDir: rootDir));
     });
 
     _server.registerTool('get_unused_local_variables',
@@ -86,13 +72,8 @@ class FlutterCleanupServer {
           },
         }), callback: (Map<String, Object?> args, dynamic context) async {
       final rootDir = args['rootDir'] as String?;
-      final result =
-          await _analyzeService.getUnusedLocalVariables(rootDir: rootDir);
-      return CallToolResult(content: [
-        TextContent(
-          text: jsonEncode(result),
-        )
-      ]);
+      return _toResult(
+          _analyzeService.getUnusedLocalVariables(rootDir: rootDir));
     });
 
     _server.registerTool('get_unused_elements',
@@ -108,12 +89,22 @@ class FlutterCleanupServer {
           },
         }), callback: (Map<String, Object?> args, dynamic context) async {
       final rootDir = args['rootDir'] as String?;
-      final result = await _analyzeService.getUnusedElements(rootDir: rootDir);
+      return _toResult(_analyzeService.getUnusedElements(rootDir: rootDir));
+    });
+  }
+
+  /// Returns errors as a result, because the client does not get to see the
+  /// message of an exception.
+  Future<CallToolResult> _toResult(
+      Future<List<Map<String, dynamic>>> analysis) async {
+    try {
       return CallToolResult(content: [
         TextContent(
-          text: jsonEncode(result),
+          text: jsonEncode(await analysis),
         )
       ]);
-    });
+    } on Exception catch (e) {
+      return CallToolResult(content: [TextContent(text: '$e')], isError: true);
+    }
   }
 }
