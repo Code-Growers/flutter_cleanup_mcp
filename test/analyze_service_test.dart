@@ -6,15 +6,23 @@ import 'package:path/path.dart' as p;
 void main() {
   group('AnalyzeService', () {
     late AnalyzeService service;
-    late String exampleDir;
+    late String projectDir;
 
     setUp(() {
       service = AnalyzeService();
-      exampleDir = p.join(Directory.current.path, 'example');
+      // The demo code is kept as text, so that this repository has no findings.
+      final dir = Directory.systemTemp.createTempSync('analyze_service_test');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      projectDir = dir.path;
+      File(p.join(projectDir, 'pubspec.yaml'))
+          .writeAsStringSync('name: demo\nenvironment: {sdk: ^3.0.0}\n');
+      Directory(p.join(projectDir, 'lib')).createSync();
+      File(p.join('example', 'unused_code.txt'))
+          .copySync(p.join(projectDir, 'lib', 'unused_code.dart'));
     });
 
     test('getAllUnused returns unused elements', () async {
-      final results = await service.getAllUnused(rootDir: exampleDir);
+      final results = await service.getAllUnused(rootDir: projectDir);
 
       expect(results, isNotEmpty);
 
@@ -36,6 +44,10 @@ void main() {
           .firstWhere((r) => r['code'] == 'unused_element', orElse: () => {});
       expect(unusedElement, isNotEmpty, reason: 'Should find unused_element');
       // Note: unusedFunction might be reported as unused_element
+
+      final unusedField = results.firstWhere((r) => r['code'] == 'unused_field',
+          orElse: () => {});
+      expect(unusedField, isNotEmpty, reason: 'Should find unused_field');
     });
 
     test('does not run analyzer plugins of the project', () async {

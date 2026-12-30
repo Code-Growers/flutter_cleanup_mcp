@@ -18,8 +18,7 @@ jobs:
           channel: stable
       - run: dart pub get
       - run: dart format --output=none --set-exit-if-changed .
-      # example/lib/unused_code.dart is left out: its warnings are the test data.
-      - run: dart analyze --fatal-infos bin lib test example/lib/main.dart example/test
+      - run: dart analyze --fatal-infos
       - run: dart test
       - run: flutter test
         working-directory: example
